@@ -30,6 +30,8 @@ when this theme was saved. Everything else (gates, citations, live scenes, $0) f
 **What adapts to the topic:** the script, the objects drawn (new iso shapes built from the kit primitives), how they
 move, the tags/callouts and their text, number of scenes, length, title-block label, and the palette when the user asks
 for topic colours (`PALETTE` in `timing.ts`; offer 3 options with contrast numbers and mood-board stills at proposal).
+Saved palettes: `themes/blueprint-mint-medical/theme.json` `palette` (mint + blood red, medical/health topics);
+offer it as one of the 3 options when it fits, and say it is a saved theme.
 
 **HARD RULE (user, 2026-11-27): every object must match the topic, story and the narrated words.** If the narration
 says "centrifuge", a centrifuge is drawn, not a generic box with a label. Never reuse the AI-compute objects

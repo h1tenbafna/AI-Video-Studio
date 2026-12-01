@@ -75,6 +75,7 @@ Examples:
   - must-say lines (kept word for word)
   - audience and tone
   - `colours that fit the topic` if you want a topic palette instead of the blue sheet
+  - `mint palette` to reuse the saved mint + blood-red look from the blood video (`themes/blueprint-mint-medical`)
 
 Anything you write in the notes is locked: Claude will not change it without asking.
 

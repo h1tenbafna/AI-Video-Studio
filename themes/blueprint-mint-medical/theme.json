@@ -1,0 +1,30 @@
+{
+  "name": "blueprint-mint-medical",
+  "kind": "look",
+  "saved_from_project": "blood-donation-journey",
+  "note": "Blueprint explainer theme with the mint + blood-red palette (palette A) from blood-donation-journey. Same kit, voice, music, captions as blueprint-isometric-explainer; only colours differ.",
+  "style_card": "blueprint-isometric",
+  "route": "remotion atelier via /explainer (HyperFrames port available: hyperframes-composer/)",
+  "runtime": "remotion",
+  "authoring_mode": "atelier",
+  "voice": "Kokoro af_heart via hyperframes tts",
+  "music": "user_library: pixabay_calm_ambient_tech.mp3",
+  "captions": "Blueprint strip",
+  "kit_paths": [
+    "remotion-composer/src/blueprint",
+    "hyperframes-composer/blueprint"
+  ],
+  "how_to_reuse": "New topic, same look: `apply` this theme to a new project, then the scene plan reuses the kit components and art-direction.md. The topic, script and facts are NEW every time. Anything the user changes stays theirs (locked).",
+  "variant_of": "blueprint-isometric-explainer",
+  "palette": {
+    "paper": "#A8D5CA",
+    "navy": "#0E3B36",
+    "mid": "#1B5E56",
+    "tag": "#E6F5F0",
+    "white": "#FFFFFF",
+    "orange": "#E0313F",
+    "faceLeft": "#F4FBF9",
+    "faceRight": "#C3E4DB"
+  },
+  "palette_note": "Paste into PALETTE in the episode timing.ts. orange = accent shapes only (blood red here), never text. Topic-only colours (e.g. BLOOD) stay in the episode."
+}
