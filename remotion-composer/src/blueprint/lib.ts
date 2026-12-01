@@ -44,3 +44,10 @@ export const T = {
   s6: 32.0,
 };
 export const SCENE = { s1: [0, 4.7], s2: [4.7, 24.0], s3: [24.0, 32.0], s4: [32.0, 40.0] } as const;
+
+// Topic palette override for new episodes (keys of C). Call once at module load, before render.
+// The original BlueprintExplainer never calls it, so its colours are unchanged.
+export type Palette = Partial<Record<keyof typeof C, string>>;
+export const applyPalette = (p?: Palette) => {
+  if (p) Object.assign(C, p);
+};

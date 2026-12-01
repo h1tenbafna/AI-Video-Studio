@@ -4,9 +4,14 @@
   python scripts/explainer_kit.py check                 # read-only: music track, Kokoro voice, ffmpeg, node
   python scripts/explainer_kit.py new <project_id>      # copy the episode template to remotion-composer/src/explainers/<project_id>/
   python scripts/explainer_kit.py words <project_id> [--transcript PATH]
-                                                        # Whisper transcript -> episode words.ts (caption timings)
+                                                        # Whisper transcript -> episode words.ts (caption timings);
+                                                        # drops Whisper's "thank you for watching" style filler
+  python scripts/explainer_kit.py stills <project_id> <out_dir> <sec> [sec...]
+                                                        # bundle once, render PNG stills at those seconds
+                                                        # (env STILL_PROPS='{"palette":{...}}' for mood-board stills)
 
-Writes only inside remotion-composer/src/explainers/<project_id>/. Never downloads anything.
+Writes only inside remotion-composer/src/explainers/<project_id>/ (stills: the out_dir you give). Never downloads anything.
+Final mix: Kokoro clips are mono; mux the final with `-ac 2` so phones play both speakers.
 """
 import hashlib, json, os, platform, shutil, subprocess, sys
 from pathlib import Path
@@ -78,6 +83,30 @@ def cmd_new(pid):
     return 0
 
 
+# Whisper invents these in trailing silence. Removed only when the whole phrase is the very last words
+# of the transcript, so a narrated "thank you" earlier is kept. If your script really ends this way, fix words.ts by hand.
+FILLER = [["thank", "you", "for", "watching"], ["thanks", "for", "watching"], ["please", "subscribe"], ["subtitles", "by", "the", "amara", "org", "community"]]
+
+
+def _drop_whisper_filler(words):
+    norm = lambda w: "".join(c for c in w.lower() if c.isalnum())
+    toks = [norm(w["word"]) for w in words]
+    for ph in FILLER:
+        i = len(toks) - len(ph)
+        if i >= 0 and toks[i:] == ph:
+            return words[:i], " ".join(w["word"] for w in words[i:])
+    return words, ""
+
+
+def cmd_stills(pid, out, secs):
+    if not (EXPL / pid / "index.tsx").exists():
+        print(f"no episode at remotion-composer/src/explainers/{pid}/")
+        return 1
+    # cwd = remotion-composer so Remotion reuses its browser in node_modules/.remotion (no second download)
+    return subprocess.run(["node", str(ROOT / "scripts" / "explainer_stills.cjs"), pid, str(Path(out).resolve()), *secs],
+                          cwd=ROOT / "remotion-composer").returncode
+
+
 def cmd_words(pid, transcript=None):
     dst = EXPL / pid / "words.ts"
     if not dst.parent.exists():
@@ -110,4 +139,6 @@ if __name__ == "__main__":
     if a[0] == "words" and len(a) >= 2:
         t = a[a.index("--transcript") + 1] if "--transcript" in a else None
         sys.exit(cmd_words(a[1], t))
+    if a[0] == "stills" and len(a) >= 4:
+        sys.exit(cmd_stills(a[1], a[2], a[3:]))
     print(__doc__); sys.exit(2)

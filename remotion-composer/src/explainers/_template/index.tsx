@@ -1,15 +1,17 @@
 // Episode entry for the blueprint explainer theme. Render with:
 //   npx remotion render src/explainers/<id>/index.tsx Episode <out.mp4> --concurrency 2
 import React from "react";
-import { AbsoluteFill, Composition, Sequence, registerRoot } from "remotion";
+import { AbsoluteFill, Composition, Sequence, getInputProps, registerRoot } from "remotion";
 import { loadSpaceGrotesk } from "../../lib/localFonts";
-import { FPS } from "../../blueprint/lib";
+import { FPS, applyPalette, Palette } from "../../blueprint/lib";
 import { Sheet, Captions } from "../../blueprint/ui";
-import { SCENES, TITLE, TOTAL_SECONDS } from "./timing";
+import { PALETTE, SCENES, TITLE, TOTAL_SECONDS } from "./timing";
 import { SCENE_COMPONENTS } from "./scenes";
 import { WORDS } from "./words";
 
 loadSpaceGrotesk(["500", "600", "700", "800"]);
+// topic palette: timing.ts PALETTE, or --props '{"palette":{...}}' for mood-board stills
+applyPalette((getInputProps() as { palette?: Palette }).palette ?? PALETTE);
 const f = (s: number) => Math.round(s * FPS);
 
 const Episode: React.FC = () => (

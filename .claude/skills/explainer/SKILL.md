@@ -24,10 +24,17 @@ when this theme was saved. Everything else (gates, citations, live scenes, $0) f
 | Format | 1080x1920 vertical, 30 fps, libx264 CRF 18, Remotion atelier, concurrency 2 | |
 | Voice | Kokoro-82M `af_heart` via `npx hyperframes tts`, local, $0. One clip per script section, two-pass loudnorm to -15.1 LUFS / -1 dBTP | |
 | Music | `music_library/pixabay_calm_ambient_tech.mp3` ("Ambient Calm" by AtlasAudio, about 1:54), volume 0.35, fade in 1.0 s, fade out 2.5 s, ducking on (threshold -3 dB, reduction -8 dB, attack 200 ms, release 500 ms) | |
-| Master | final mix loudnorm -14 LUFS, muxed after the silent Remotion render | |
+| Master | final mix loudnorm -14 LUFS, muxed after the silent Remotion render, `-ac 2` (Kokoro clips are mono) | |
 
 **What adapts to the topic:** the script, the objects drawn (new iso shapes built from the kit primitives), how they
-move, the tags/callouts and their text, number of scenes, length, title-block label.
+move, the tags/callouts and their text, number of scenes, length, title-block label, and the palette when the user asks
+for topic colours (`PALETTE` in `timing.ts`; offer 3 options with contrast numbers and mood-board stills at proposal).
+
+**HARD RULE (user, 2026-11-27): every object must match the topic, story and the narrated words.** If the narration
+says "centrifuge", a centrifuge is drawn, not a generic box with a label. Never reuse the AI-compute objects
+(`fab|cloud|rack|lab|phone|chip` kinds, chip tiles, dials) unless they literally are the thing being said. Build new
+topic shapes inside the episode folder from `iso()` / `pts()` / `IsoBox kind="plain"` as a base. At scene_plan, list
+each object next to the word that names it; at compose, check stills: "could a viewer name this object with the sound off?"
 
 Quality bar: `projects/ai-compute-business-explainer/renders/final.mp4` (if present locally) and the stills in
 `themes/blueprint-isometric-explainer/reference/`. Look at them before scene_plan.
@@ -85,18 +92,22 @@ Theme-specific rules per stage:
   - Place clips on a timeline with ~0.4-0.6 s gaps (start times go in `edit_decisions.audio.narration.segments`), build
     `assets/audio/narration_timeline.wav`, transcribe it with the local `transcriber` (faster-whisper) to
     `assets/audio/transcript/narration_timeline_transcript.json`, then
-    `python scripts/explainer_kit.py words <project_id>` -> captions. Fix misheard names/numbers in `words.ts` by hand.
+    `python scripts/explainer_kit.py words <project_id>` -> captions (drops a trailing Whisper "thank you for watching").
+    Fix misheard names/numbers in `words.ts` by hand.
   - Music: copy the locked track to `assets/music/background_music.mp3`.
 - **edit:** `edit_decisions` with `composition_mode: atelier`, `render_runtime: remotion`,
   `bespoke.entry: remotion-composer/src/explainers/<id>/index.tsx`, `composition_id: Episode`, `concurrency: 2`,
   `crf: 18`; music block with the locked values above; `subtitles` burned in by the composition (do not burn again).
 - **compose:** write the scenes in `remotion-composer/src/explainers/<id>/` (`timing.ts` anchors = real narration
-  starts; `scenes.tsx` = the topic's objects; `TITLE` = short upper-case label). Import the kit from `../../blueprint/`,
+  starts; `scenes.tsx` = the topic's objects; `TITLE` = short upper-case label). Time every action to its narrated
+  word with `wt("centrifuge")` / `wend(...)` from `timing.ts` (n-th occurrence, search-from time) instead of hand
+  seconds, so scenes re-sync when the narration changes. Import the kit from `../../blueprint/`,
   do NOT edit the kit for one episode (add a new shape inside the episode folder instead). Use `footSize={30}` on every
-  `Callout` with a source. Check stills first (`npx remotion still ... --frame=N`) at each scene's key beat and
+  `Callout` with a source. Check stills first (`python scripts/explainer_kit.py stills <id> projects/<id>/renders/stills_v1 4.2 11 18.5 ...`,
+  one bundle for all frames; `STILL_PROPS='{"palette":{...}}'` for proposal mood boards) at each scene's key beat and
   look at them; then render silent video
   (`cd remotion-composer && npx remotion render src/explainers/<id>/index.tsx Episode ../projects/<id>/renders/video_silent.mp4 --concurrency 2 --crf 18`),
-  build `final_mix.wav` with `audio_mixer` (full_mix, locked music values, loudnorm -14), mux to `renders/final.mp4`.
+  build `final_mix.wav` with `audio_mixer` (full_mix, locked music values, loudnorm -14), mux to `renders/final.mp4` with `-ac 2`.
   Verify: ffprobe (1080x1920, 30 fps, h264+aac), loudness about -14 LUFS, Whisper on the final vs script, frames by eye
   (orange never used for text; tags never overlap captions, which sit in the bottom 300 px). `subtitle_check` false-alarms on
   burned-in captions: verify on frames instead.
