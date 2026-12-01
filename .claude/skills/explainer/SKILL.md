@@ -9,6 +9,7 @@ argument-hint: <length> <topic> [notes, facts, sources, must-say lines, audience
 **Request:** $ARGUMENTS
 
 Typical call: `/explainer 45s why airlines overbook flights; audience is students; mention the 2017 United case`.
+User-facing guide (setup, gates, tips): `docs/EXPLAINER_GUIDE.md`. Point new users there.
 
 The theme is FIXED. The topic is NEW. Do not show the style menu, runtime choice or music menu: those were decided
 when this theme was saved. Everything else (gates, citations, live scenes, $0) follows `CLAUDE.md` as usual.
