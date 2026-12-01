@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, initial-scale=1.0" />
+    <title>One Bag, Three Patients (HyperFrames)</title>
+    <!-- Built by: python scripts/explainer_kit.py hf blood-donation-journey projects/blood-donation-journey-hf/hyperframes
+         (copies kit.js, fonts, this episode and data.js = palette/timing/words read from the Remotion episode). -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* same file and weights as remotion-composer/src/lib/localFonts.ts (Space Grotesk v22 latin, SIL OFL 1.1) */
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk-latin.woff2") format("woff2"); font-weight: 500; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk-latin.woff2") format("woff2"); font-weight: 600; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk-latin.woff2") format("woff2"); font-weight: 700; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk-latin.woff2") format("woff2"); font-weight: 800; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; }
+      #episode { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      #stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+      #sheet, #layer { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+    </style>
+    <script src="kit.js"></script>
+    <script src="data.js"></script>
+    <script src="geo.js"></script>
+    <script src="scenes.js"></script>
+  </head>
+  <body>
+    <div id="episode" data-composition-id="episode" data-start="0" data-duration="55.933333" data-fps="30" data-width="1080" data-height="1920">
+      <div id="stage" class="clip" data-start="0" data-duration="55.933333" data-track-index="0">
+        <div id="sheet"></div>
+        <div id="layer"></div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const FPS = 30;
+        const { SCENES, SCENE_FNS, JourneyBar } = window.EPISODE;
+        BP.applyPalette(EP.PALETTE);
+        const PAGES = BP.buildPages(EP.WORDS);
+        document.getElementById("sheet").innerHTML = BP.Sheet({ title: EP.TITLE }).h;
+        const layer = document.getElementById("layer");
+        // Remotion <Sequence> semantics: start and length rounded to whole frames, local time = frames since start.
+        const SEQ = SCENES.map(([a, b]) => [Math.round(a * FPS), Math.round((b - a) * FPS)]);
+        let last = -1;
+        const drawAt = (g) => {
+          const f = Math.round(g * FPS);
+          if (f === last) return;
+          last = f;
+          let out = "";
+          SEQ.forEach(([from, len], i) => {
+            if (f >= from && f < from + len) out += BP.AbsoluteFill({}, SCENE_FNS[i]((f - from) / FPS)).h;
+          });
+          const jb = JourneyBar(f / FPS);
+          if (jb) out += jb.h;
+          const cap = BP.Captions({ time: f / FPS, pages: PAGES });
+          if (cap) out += cap.h;
+          layer.innerHTML = out;
+        };
+        const DURATION = Number(document.getElementById("episode").dataset.duration);
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+        const P = { g: 0 };
+        tl.to(P, { g: DURATION, duration: DURATION, ease: "none", onUpdate: () => drawAt(P.g) }, 0);
+        window.__timelines["episode"] = tl;
+        drawAt(0);
+      })();
+    </script>
+  </body>
+</html>

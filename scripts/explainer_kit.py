@@ -9,6 +9,9 @@
   python scripts/explainer_kit.py stills <project_id> <out_dir> <sec> [sec...]
                                                         # bundle once, render PNG stills at those seconds
                                                         # (env STILL_PROPS='{"palette":{...}}' for mood-board stills)
+  python scripts/explainer_kit.py hf <project_id> <workspace_dir>
+                                                        # HyperFrames version: copy hyperframes-composer kit + episode
+                                                        # into a render workspace, data.js from the Remotion episode
 
 Writes only inside remotion-composer/src/explainers/<project_id>/ (stills: the out_dir you give). Never downloads anything.
 Final mix: Kokoro clips are mono; mux the final with `-ac 2` so phones play both speakers.
@@ -107,6 +110,13 @@ def cmd_stills(pid, out, secs):
                           cwd=ROOT / "remotion-composer").returncode
 
 
+def cmd_hf(pid, ws):
+    if not (ROOT / "hyperframes-composer" / "explainers" / pid / "index.html").exists():
+        print(f"no HyperFrames episode at hyperframes-composer/explainers/{pid}/ (port scenes.tsx/geo.tsx first)")
+        return 1
+    return subprocess.run(["node", str(ROOT / "scripts" / "explainer_hf.cjs"), pid, str(Path(ws).resolve())]).returncode
+
+
 def cmd_words(pid, transcript=None):
     dst = EXPL / pid / "words.ts"
     if not dst.parent.exists():
@@ -139,6 +149,8 @@ if __name__ == "__main__":
     if a[0] == "words" and len(a) >= 2:
         t = a[a.index("--transcript") + 1] if "--transcript" in a else None
         sys.exit(cmd_words(a[1], t))
+    if a[0] == "hf" and len(a) >= 3:
+        sys.exit(cmd_hf(a[1], a[2]))
     if a[0] == "stills" and len(a) >= 4:
         sys.exit(cmd_stills(a[1], a[2], a[3:]))
     print(__doc__); sys.exit(2)
